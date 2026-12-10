@@ -61,7 +61,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .head h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.15}
 .head .sub{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{width:36px;height:36px;border:0;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:inline-grid;place-items:center;padding:0;color:var(--ink);flex:none;cursor:pointer}
-.icon-btn:hover{background:var(--hover)}
+
 
 .intro{display:flex;flex-direction:column;gap:4px}
 .intro h2{font-weight:700;font-size:clamp(22px,3.2vw,30px);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.02em;color:var(--ink)}
@@ -77,7 +77,7 @@ form{display:flex;flex-direction:column}
 .formhead h2{white-space:nowrap}
 @media (max-width:420px){.formhead h2{font-size:14px}.headtools{gap:10px}.headtools .switch{font-size:12.5px}.resetbtn .lbl{display:none}.resetbtn{padding:6px}}
 .resetbtn{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:4px 0;font-size:13.5px;font-weight:600;color:var(--p1);cursor:pointer}
-.resetbtn:hover{text-decoration:underline}
+
 .formhead h2{font-size:15px;margin:0;font-weight:600}
 .switch{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;min-height:44px}
 .switch input{width:16px;height:16px;accent-color:var(--avd)}
@@ -94,7 +94,7 @@ details[open]>summary svg{transform:rotate(180deg)}
 .row{display:flex;align-items:center;gap:6px}
 .row label{font-weight:500;font-size:14.5px}
 .info{flex:none;display:grid;place-items:center;width:32px;height:32px;margin:-6px -4px;border:0;background:none;border-radius:50%;color:var(--muted);cursor:pointer}
-.info:hover{color:var(--ink);background:var(--soft)}
+
 .info[aria-expanded="true"]{color:var(--avd)}
 .row output{margin-left:auto;font-family:var(--f-num);font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap;font-weight:500}
 .hint{display:none;font-size:13px;color:var(--muted);line-height:1.5;background:var(--soft);border-radius:6px;padding:8px 10px}
@@ -182,7 +182,7 @@ details.more[open]>summary svg{transform:rotate(180deg)}
 
 /* ---------- Handy: Dock + Reiter ---------- */
 .dock{display:none}
-@media (max-width:900px){
+@media (max-width:767.98px){
   .grid{grid-template-columns:minmax(0,1fr)}
   .intro p{font-size:13.5px}
   .dock{display:flex;flex-direction:column;gap:8px;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hdr));z-index:15;background:var(--bg);padding-block:8px;margin-inline:-4px;padding-inline:4px}
@@ -226,10 +226,10 @@ tr.sub td:first-child{padding-left:14px}
 .exprow{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--p1);color:var(--on-p1);font-weight:600;font-size:15px;cursor:pointer}
 .btn+.btn{background:var(--seg);color:var(--ink)}
-.btn:hover{filter:brightness(1.05)}
+
 .btn:disabled{opacity:.6;cursor:progress}
 /* PC: Annahmen und Ergebnis scrollen getrennt; die Seite selbst füllt genau das Fenster */
-@media (min-width:901px){
+@media (min-width:768px){
   html,body{height:100%}
   body{display:flex;flex-direction:column;min-height:0;overflow:hidden}
   main.wrap{flex:1;min-height:0;width:100%;padding-bottom:16px}
@@ -240,6 +240,11 @@ tr.sub td:first-child{padding-left:14px}
   .grid>form::-webkit-scrollbar,.grid>.results::-webkit-scrollbar{width:8px}
   .grid>form::-webkit-scrollbar-thumb,.grid>.results::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
 }
+/* Anzeigearten (mvs2-bot.github.io/docs/ANZEIGEARTEN.md) */
+@media (hover:hover) and (pointer:fine){.icon-btn:hover{background:var(--hover)}.resetbtn:hover{text-decoration:underline}.info:hover{color:var(--ink);background:var(--soft)}.btn:hover{filter:brightness(1.05)}}
+@media (min-width:768px) and (max-width:1023.98px){.grid{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px}.formhead h2{font-size:15px}.headtools{gap:10px}.headtools .switch{font-size:12.5px}.resetbtn .lbl{display:none}.resetbtn{padding:6px}}
+@media (min-width:1600px){body{font-size:15px}.wrap{max-width:1440px}.grid{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px}}
+@media (pointer:coarse){.icon-btn{width:44px;height:44px}.step{width:44px;height:44px}.resetbtn,.info{min-height:44px;min-width:44px}.tabs button,input:not([type=range]):not([type=checkbox]),select{min-height:44px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -879,7 +884,7 @@ tr.sub td:first-child{padding-left:14px}
     b.innerHTML = INFO; b.setAttribute("aria-expanded","false");
     b.addEventListener("click", () => { const f = b.closest(".field"); const o = f.classList.toggle("open"); b.setAttribute("aria-expanded", String(o)); });
   });
-  const mobile = window.matchMedia("(max-width: 900px)");
+  const mobile = window.matchMedia("(max-width: 767.98px)");
   const allh = $("allhints");
   allh.checked = !mobile.matches;
   const syncHints = () => $("form").classList.toggle("hints", allh.checked);
