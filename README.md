@@ -21,7 +21,7 @@ Regeln nach dem Altersvorsorgereformgesetz (BGBl. I 2026 Nr. 156), Stand Novembe
 
 - `index.html`: die komplette App (HTML, CSS, JS)
 - `sw.js`: Service Worker; bei neuen oder umbenannten Dateien die Cache-Version erhöhen
-- `shared/ios-nav.js`: gemeinsame Navigation wie in den anderen Apps
+- `/shared/ios-nav.js`: gemeinsame Navigation, zentral aus dem Repo `mvs2-bot.github.io` geladen
 - `shared/jspdf.umd.min.js`: jsPDF 2.5.1 (MIT) für den PDF-Export, wird erst beim Klick geladen
 - `icon.svg`, `icon-maskable.svg`, `icons/`: App-Icon im gemeinsamen Stil (Akzent Grün `#0f7a5c`)
 

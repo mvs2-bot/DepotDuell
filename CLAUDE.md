@@ -17,7 +17,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 | --- | --- |
 | `index.html` | komplette App: CSS (`<style>`), Markup (Annahmen-Formular + Ergebnis), Rechenmodell, Diagramme, Export |
 | `shared/jspdf.umd.min.js` | jsPDF (lokal, für den PDF-Export) |
-| `shared/ios-nav.js` | **Kopie** aus `mvs2-bot.github.io/shared/` – nur dort ändern, dann kopieren |
+| `/shared/ios-nav.js` | zentral aus `mvs2-bot.github.io/shared/` geladen (keine Kopie mehr, im SW-Cache); nur dort ändern |
 | `sw.js` | Service Worker (Offline) |
 | `manifest.json`, `icon.svg`, `icon-maskable.svg`, `icons/` | PWA |
 
