@@ -6,6 +6,8 @@ Vergleichsrechner für die private Altersvorsorge: das neue **Altersvorsorgedepo
 
 - **Eigene Annahmen:** Alter, Beitrag, Kinder, Rendite, Kosten, Steuersatz heute und im Alter, jeweils mit Hinweis, was realistisch ist
 - **Ergebnis:** Nettobetrag je Variante mit Balken (Einzahlungen, Förderung, Ertrag, Steuern), Verlauf, Aufschlüsselung und Gewinnschwelle beim Steuersatz im Alter
+- **Wunschbetrag im Alter:** nötiger Monatsbeitrag je Variante für einen gewünschten Nettobetrag pro Monat bis 85
+- **Was am meisten bewirkt:** Wirkung einzelner Änderungen (Beitrag, Start, Rente, Rendite, Kosten, Steuer) auf Depot und ETF
 - **Index:** MSCI World oder FTSE Global All Cap; Depot- und ETF-Kosten ab 0 %
 - **Startjahr und Inflation:** späterer Start ab 2027 möglich (Ende ergibt sich aus dem Rentenbeginn); Inflation mit Anzeige in Kaufkraft von 2027 und optional mitwachsendem Beitrag
 - **Diagramm ablesen:** Finger oder Maus zeigt die Werte jedes Jahres, dazu die Linie der eigenen Einzahlungen

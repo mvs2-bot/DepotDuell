@@ -152,6 +152,11 @@ input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px color
 .key .fund{background:color-mix(in srgb,var(--ink) 55%,var(--surface))}
 .key .gain{background:color-mix(in srgb,var(--ink) 22%,var(--surface))}
 .key .tax{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--warn) 45%,var(--surface)) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warn) 35%,transparent)}
+.goalrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;font-size:14px}
+.goalin{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.goalin input{width:104px;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);font:inherit;font-size:16px;text-align:right}
+#leverBody .minus{color:var(--warn)}#leverBody .plus{color:var(--avd)}
+.cons em.none{background:var(--soft);color:var(--muted)}
 .cons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .cons li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .cons li:last-child{border-bottom:0}
@@ -419,6 +424,20 @@ tr.sub td:first-child{padding-left:14px}
           <p class="taxnote"><b>So wird versteuert:</b> Der <b>geförderte Teil</b> (Beiträge bis 1.800 € im Jahr plus Zulagen, samt Erträgen) wird bei Auszahlung voll mit deinem Steuersatz im Alter versteuert. Beim <b>ungeförderten Teil</b> zählt nur der Ertrag, und davon nur die Hälfte, wenn der Vertrag mindestens 12 Jahre läuft und du ab 62 auszahlst. <b>Freie ETFs</b> (der Vergleichssparplan, angelegte Erstattungen und pausierte Beiträge) zahlen Abgeltungsteuer auf 70 % des Gewinns.</p>
         </section>
         <p class="panel verdict" id="verdict"></p>
+        <section class="panel block" id="goalBox">
+          <h2>Wunschbetrag im Alter</h2>
+          <div class="goalrow"><label for="goal">So viel möchte ich netto pro Monat bis 85</label><span class="goalin"><input type="number" id="goal" inputmode="numeric" min="10" max="9999" step="10" value="300"> €</span></div>
+          <ul class="cons" id="goalOut" aria-live="polite"></ul>
+          <p class="taxnote" style="margin:0" id="goalNote"></p>
+        </section>
+        <section class="panel block" id="leverBox">
+          <h2>Was am meisten bewirkt</h2>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Netto mit Rentenbeginn</th><th style="--c:var(--avd)">Depot</th><th style="--c:var(--etf)">ETF</th></tr></thead>
+            <tbody id="leverBody"></tbody>
+          </table></div>
+          <p class="taxnote" style="margin:0">Jede Zeile ändert nur diesen einen Wert, der Rest bleibt wie eingestellt.</p>
+        </section>
         <section class="panel block">
           <h2>Wann der freie ETF besser ist</h2>
           <p class="taxnote" style="margin:0">Das Altersvorsorgedepot lohnt sich, wenn das Geld bis zur Rente liegen bleibt. In diesen Fällen kann der freie Sparplan vorne liegen:</p>
@@ -583,6 +602,39 @@ tr.sub td:first-child{padding-left:14px}
     return lo;
   }
 
+  // Wunschbetrag: kleinster Beitrag (Schritte wie der Regler), der den Nettobetrag pro Monat bis 85 erreicht
+  function renderGoal(p){
+    const goal = Math.min(9999, Math.max(0, parseFloat($("goal").value) || 0)), months = Math.max(1, (85 - p.ret)*12);
+    const el = $("mon"), hit = {};
+    for(let m=+el.min; m<=+el.max; m+=+el.step){
+      const s = simulate({...p, mon:m});
+      [["avd",s.avdNet],["etf",s.etf],["rie",s.rieNet]].forEach(([k,v]) => { if(!hit[k] && v/months >= goal) hit[k] = m; });
+      if(hit.avd && hit.etf && hit.rie) break;
+    }
+    const low = Math.min(...Object.values(hit));
+    $("goalOut").innerHTML = !goal ? "" : [["avd","Altersvorsorgedepot"],["etf",IDX[p.idx].plan],["rie","Riester"]].map(([k,n]) => {
+      const m = hit[k];
+      return `<li><b>${n}</b><em class="${!m ? "none" : m===low ? "ok" : ""}">${m ? (m===+el.min ? "höchstens " : "") + eur(m) + " im Monat" : "nicht erreichbar"}</em></li>`;
+    }).join("");
+    $("goalNote").textContent = goal ? `Nötiger Beitrag für ${eur(goal*months)} netto mit Rentenbeginn${p.real ? " in Kaufkraft von 2027" : ""}, gleichmäßig verteilt auf ${months/12} Jahre ohne weitere Erträge. Gerechnet bis zum Höchstbeitrag von ${eur(+el.max)} im Monat.` : "Trag einen Betrag ein.";
+  }
+  // Hebel: je Zeile ein geänderter Wert; was an der Grenze des Reglers liegt, entfällt
+  function renderLevers(p, s){
+    const a0 = p.age + p.start - 2027;
+    const rows = [
+      p.mon+50 <= +$("mon").max && ["50 € mehr im Monat", {mon:p.mon+50}],
+      a0+5 < p.ret && ["5 Jahre später anfangen", {start:p.start+5}],
+      p.ret+2 <= +$("ret").max && ["2 Jahre später in Rente", {ret:p.ret+2}],
+      p.r+1 <= +$("r").max && ["1 Prozentpunkt mehr Rendite", {r:p.r+1}],
+      p.r-1 >= +$("r").min && ["1 Prozentpunkt weniger Rendite", {r:p.r-1}],
+      ["0,5 Prozentpunkte mehr Kosten", {cAvd:p.cAvd+.5, cEtf:p.cEtf+.5}],
+      p.tOld+5 <= +$("tOld").max && ["5 Prozentpunkte mehr Steuer im Alter", {tOld:p.tOld+5}]
+    ].filter(Boolean).map(([n,c]) => { const x = simulate({...p, ...c}); return [n, x.avdNet - s.avdNet, x.etf - s.etf]; });
+    rows.sort((a,b) => Math.max(Math.abs(b[1]),Math.abs(b[2])) - Math.max(Math.abs(a[1]),Math.abs(a[2])));
+    const d = v => Math.abs(v)<0.5 ? "–" : `<span class="${v<0?"minus":"plus"}">${v<0?"−":"+"}${eur(Math.abs(v))}</span>`;
+    $("leverBody").innerHTML = rows.map(([n,a,e]) => `<tr><td>${n}</td><td class="num">${d(a)}</td><td class="num">${d(e)}</td></tr>`).join("");
+  }
+
   const IDX = { msci:{short:"MSCI World", plan:"MSCI-World-Sparplan"}, ftse:{short:"FTSE Global All Cap", plan:"FTSE-All-Cap-Sparplan"} };
   function read(){
     const p = {};
@@ -688,7 +740,7 @@ tr.sub td:first-child{padding-left:14px}
     $("verdict").innerHTML = v;
     $("netH").textContent = "Netto mit Rentenbeginn " + s.end + (P.real ? ", in Kaufkraft von 2027" : "");
     $("cons").innerHTML = consList(P, s, be).map(c => `<li><b>${c.t}</b><em class="${c.c}">${c.l}</em><span class="t">${c.d}</span></li>`).join("");
-    drawChart(s.series);
+    drawChart(s.series); renderGoal(P); renderLevers(P, s);
     const row = (label, a, e, r, cls="") => `<tr class="${cls}"><td>${label}</td><td class="num">${a}</td><td class="num">${e}</td><td class="num">${r}</td></tr>`;
     const neg = x => x>0.5 ? "−"+eur(x) : "–";
     const sideTax = s.sideTax, rsideTax = s.rsideTax;
@@ -713,6 +765,8 @@ tr.sub td:first-child{padding-left:14px}
   // Minus/Plus neben jedem Regler
   const MINUS='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const PLUS='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  try { const g = parseFloat(localStorage.getItem("depotduell-wunsch")); if(g > 0) $("goal").value = Math.min(9999, g); } catch(e){}
+  $("goal").addEventListener("input", () => { renderGoal(P); try { localStorage.setItem("depotduell-wunsch", $("goal").value); } catch(e){} });
   const steppers = [];
   document.querySelectorAll('input[type=range]').forEach(r => {
     const w = document.createElement('div'); w.className = 'rangewrap';
