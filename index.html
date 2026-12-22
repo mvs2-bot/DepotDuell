@@ -12,10 +12,11 @@
 <link rel="manifest" href="manifest.json">
 
 <script>
-// Darstellung gilt für alle Seiten (overall-theme), vor dem ersten Rendern setzen. Standard: hell.
+// Darstellung gilt für alle Seiten (overall-theme), vor dem ersten Rendern setzen. Ohne Wahl folgt die Seite dem Gerät.
 (function () {
-  var t = 'light';
-  try { t = localStorage.getItem('overall-theme') || localStorage.getItem('dash-theme') || 'light'; } catch (e) {}
+  var t = null;
+  try { t = localStorage.getItem('overall-theme') || localStorage.getItem('dash-theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', t);
 })();
 </script>
@@ -697,7 +698,7 @@ tr.sub td:first-child{padding-left:14px}
   $("form").addEventListener("input", syncSteps);
   /* ---------------- Export: A4-Seite als PNG oder PDF ----------------
      Zeichnet einen Bericht (Annahmen + Ergebnis) in ein Canvas, immer im hellen Design.
-     PDF: jsPDF wird erst beim Klick geladen (cdnjs), das Bild kommt als PNG hinein. */
+     PDF: jsPDF wird erst beim Klick geladen (shared/jspdf.umd.min.js, offline im Cache), das Bild kommt als PNG hinein. */
   const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   const COL = {bg:'#ffffff', ink:'#1c1c1e', text:'#3a3a3c', mute:'#6c6c70', line:'#e2e2e7', well:'#f2f2f7', avd:'#0f7a5c', etf:'#3557a8', rie:'#a46a12', warn:'#c0392b'};
   const mix = (hex, a) => { const n = parseInt(hex.slice(1),16), r=n>>16&255, g=n>>8&255, b=n&255;
@@ -941,6 +942,10 @@ tr.sub td:first-child{padding-left:14px}
   $("themeBtn").onclick = () => applyTheme(document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark", true);
   applyTheme(document.documentElement.getAttribute("data-theme")==="dark" ? "dark" : "light", false);
   window.addEventListener("storage", e => { if(e.key==="overall-theme" && e.newValue) applyTheme(e.newValue, false); });
+  if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", e => {
+    let own = null; try { own = localStorage.getItem("overall-theme") || localStorage.getItem("dash-theme"); } catch (err) {}
+    if (!own) applyTheme(e.matches ? "dark" : "light", false);
+  });
 
   // Service Worker: offline nutzbar
   if("serviceWorker" in navigator && location.protocol.startsWith("http")){
