@@ -24,6 +24,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 ## Hinweise
 - Handy (< 768 px, JS `mobile`): Dock mit Kurzwerten und Reitern Eingaben · Ergebnis · Ausland (`body[data-tab]`).
 - Ab 768 px zwei Spalten, Annahmen und Ergebnis scrollen getrennt, die Seite füllt genau das Fenster.
+- Geteilter Link `#w&<feld-id>=<wert>` (`shareUrl`, `fromLink`): Feld-IDs im Formular daher nicht umbenennen; gespeichert wird erst bei einer eigenen Änderung.
 - Touch: Regler nur am Knopf greifbar (Spur lässt Scrollen durch), dazu Minus/Plus `.step`.
 
 ## Design
